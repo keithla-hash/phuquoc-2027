@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phú Quốc 2027</title>
+<meta name="description" content="Günstige, gut bewertete Unterkünfte auf Phú Quốc (4.1.–14.2.2027) und der günstigste Flug nach Saigon.">
+<meta name="theme-color" content="#0e6e74">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fff; --ink:#1d2b2c; --muted:#5f6d6e; --line:#e3ddd0;
+  --sea:#0e6e74; --sea-soft:#d9eeee; --sun:#e8873a; --sun-soft:#fbe9da; --good:#2f7d4a;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101a1b; --card:#182426; --ink:#eaf1f0; --muted:#9db0ae; --line:#2a3a3c;
+    --sea:#5cc3c8; --sea-soft:#183a3c; --sun:#f0a160; --sun-soft:#3a2a1c; --good:#6cc48a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sea)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 64px}
+header{background:linear-gradient(160deg,#0e6e74,#13959b 60%,#e8873a);color:#fff;padding:40px 16px 32px}
+header .wrap{padding-bottom:0}
+h1{margin:0;font-size:clamp(28px,6vw,44px);letter-spacing:-.02em}
+.lead{margin:8px 0 0;opacity:.95;max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:14px}
+nav{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding:8px 16px;overflow-x:auto}
+nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);white-space:nowrap;font-weight:600;font-size:15px}
+nav a:hover{background:var(--sea-soft)}
+h2{font-size:24px;margin:36px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:-6px 0 16px}
+.hero-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:20px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.pick .tag{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--sun);margin-bottom:4px}
+.pick h3{margin:0 0 4px;font-size:18px}
+.big{font-size:28px;font-weight:800;color:var(--sea)}
+.meta{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.controls button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.controls button[aria-pressed="true"]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.list{display:grid;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.item h3{margin:0;font-size:17px}
+.item .price{text-align:right}
+.item .price b{font-size:22px;color:var(--sea);display:block}
+.item .facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.f{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--sea-soft)}
+.f.warn{background:var(--sun-soft)}
+.f.src{background:transparent;border:1px solid var(--line)}
+.item .note{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px}
+.item .go{grid-column:1/-1}
+.btn{display:inline-block;background:var(--sea);color:#fff;text-decoration:none;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px}
+.stars{color:var(--sun);font-weight:700}
+#map{height:380px;border-radius:var(--radius);border:1px solid var(--line);margin-bottom:16px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr.best td{background:var(--sea-soft)}
+td.p{font-weight:800;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:12px;padding:14px 16px;margin:12px 0}
+.box h3{margin:0 0 6px;font-size:16px}
+.box p,.box ul{margin:0}
+.box ul{padding-left:18px}
+footer{color:var(--muted);font-size:13px;margin-top:40px}
+@media (max-width:560px){ .item{grid-template-columns:1fr} .item .price{text-align:left} th,td{padding:8px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Phú Quốc 2027</h1>
+    <p class="lead">Günstige, gut bewertete Unterkunft mit zwei Schlafzimmern nahe am Strand – und der günstigste Flug nach Saigon.</p>
+    <div class="chips">
+      <span class="chip">🏝 4. Jan – 14. Feb 2027 · 41 Nächte</span>
+      <span class="chip">✈️ Abflug 2. oder 3. Jan</span>
+      <span class="chip">Preise Stand 26.11.2026</span>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <a href="#kurz">Kurzfassung</a><a href="#unterkunft">Unterkünfte</a><a href="#flug">Flug</a><a href="#wichtig">Wichtig</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="kurz">
+    <h2>Kurzfassung</h2>
+    <div class="hero-grid" id="picks"></div>
+  </section>
+
+  <section id="unterkunft">
+    <h2>Unterkünfte</h2>
+    <p class="sub">Alle mit 2 Schlafzimmern (oder 2 getrennten Einheiten), frei für den ganzen Zeitraum. Preise für alle 41 Nächte.</p>
+    <div id="map" role="img" aria-label="Karte von Phú Quốc mit allen Unterkünften"></div>
+    <div class="controls" role="group" aria-label="Sortieren">
+      <button data-sort="price" aria-pressed="true">Günstigste zuerst</button>
+      <button data-sort="rating" aria-pressed="false">Beste Bewertung</button>
+      <button data-sort="beach" aria-pressed="false">Nächster Strand</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="flug">
+    <h2>Flug nach Saigon (SGN)</h2>
+    <p class="sub">Einfacher Flug, Economy, Preis pro Person inkl. Steuern (Google Flüge).</p>
+    <div class="tablewrap"><table id="flights">
+      <thead><tr><th>Ab</th><th>Abflug</th><th>Ankunft SGN</th><th>Airline</th><th>Dauer</th><th>Preis</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="box">
+      <h3>Weiter nach Phú Quốc (4. Januar)</h3>
+      <p id="connect"></p>
+    </div>
+  </section>
+
+  <section id="wichtig">
+    <h2>Wichtig vor dem Buchen</h2>
+    <div class="box"><h3>Visum: 45 Tage frei</h3><p>Deutsche reisen bis zu 45 Tage ohne Visum ein (Regel gilt bis 14.3.2028). Bei Einreise am 3. oder 4. Januar musst du spätestens am 16. bzw. 17. Februar ausreisen. Länger bleiben geht nur mit E-Visum (90 Tage, evisa.gov.vn).</p></div>
+    <div class="box"><h3>Tết am 6. Februar 2027</h3><p>Das vietnamesische Neujahr fällt in euren Aufenthalt. Darum sind die Preise im Februar höher und viele Unterkünfte früh weg. Rund um den 4.–10. Februar haben einige Läden zu.</p></div>
+    <div class="box"><h3>So sind die Preise zu lesen</h3><ul>
+      <li>Airbnb zeigt bei 41 Nächten einen Monatspreis. Der Gesamtpreis hier ist hochgerechnet (Monatspreis ÷ 30 × 41) und kann um einige Euro abweichen.</li>
+      <li>Booking-Preise sind Gesamtpreise inkl. Steuern für 4 Erwachsene. Bei Airbnb ändert die Personenzahl (2 oder 4) nichts am Preis.</li>
+      <li>Im günstigen Segment haben viele Inserate nur wenige Bewertungen. Die Anzahl steht immer dabei.</li>
+      <li>Strandentfernung: aus dem Inserat oder aus der Lage auf der Karte geschätzt (Luftlinie).</li>
+    </ul></div>
+  </section>
+
+  <footer>Gesucht über Booking.com, Airbnb, trivago und Google Flüge am 26.11.2026. Preise ändern sich laufend – vor dem Buchen auf der Seite prüfen.</footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const IN='2027-01-04', OUT='2027-02-14';
+const bk = slug => `https://www.booking.com/hotel/vn/${slug}.de.html?checkin=${IN}&checkout=${OUT}&group_adults=4&no_rooms=1&selected_currency=EUR`;
+const ab = id => `https://www.airbnb.de/rooms/${id}?check_in=${IN}&check_out=${OUT}&adults=4&currency=EUR`;
+
+// rating: auf 10 normiert für die Sortierung; show = Anzeige
+const STAYS = [
+  {id:'lantern', name:'Lantern House near Night Market', src:'Airbnb', url:ab('1332334051291698523'), total:2367, monthly:1732,
+   rating:9.5, show:'4,75 / 5', reviews:4, beach:1000, beachTxt:'ca. 1 km zum Strand (15 Min. zu Fuß)', area:'Dương Đông, Zentrum',
+   type:'Ganzes Haus · 2 SZ · 1,5 Bäder', lat:10.2142, lng:103.9672, extra:'Kostenlos stornierbar bis 5.12.',
+   note:'Ruhiges Haus abseits der Hauptstraße mit Küche, Waschmaschine und Terrasse. Nachtmarkt und Restaurants zu Fuß.'},
+  {id:'nearbeach', name:'Entire apartment near beach for vacation', src:'Airbnb', url:ab('1732460240494130593'), total:2548, monthly:1864,
+   rating:null, show:'neu, keine Bewertungen', reviews:0, beach:400, beachTxt:'Strandzugang laut Inserat', area:'Long Beach Süd (Bãi Trường)',
+   type:'Ganze Wohnung · 2 SZ · 2 Bäder · 4 Betten', lat:10.1143, lng:103.9819, extra:'Kostenlos stornierbar bis 5.12.',
+   note:'In einer Anlage mit Pool. Sehr günstig für Strandnähe – aber ohne Bewertungen ein Risiko.'},
+  {id:'baolong', name:'Bảo Long Homestay', src:'Booking', url:bk('bao-long-homestay'), total:2087,
+   rating:9.0, show:'9,0 / 10', reviews:1, beach:2000, beachTxt:'ca. 2 km (Bãi Khem / Bãi Sao)', area:'An Thới, Süden',
+   type:'2 Häuser mit je 1 SZ', lat:10.0438, lng:104.0201, extra:'',
+   note:'Günstigster Treffer insgesamt, aber zwei getrennte Häuschen statt einer Wohnung und erst eine Bewertung.'},
+  {id:'anan', name:'An An Hotel', src:'Booking', url:bk('an-an-thanh-pho-phu-quoc'), total:2279,
+   rating:8.0, show:'8,0 / 10', reviews:2, beach:2000, beachTxt:'ca. 2 km zum Strand', area:'Dương Đông, Ost',
+   type:'Ganze Wohnung · 2 SZ', lat:10.2172, lng:103.9781, extra:'',
+   note:'Günstige 2-Zimmer-Wohnung, aber nicht direkt am Strand und kaum Bewertungen.'},
+  {id:'coconut', name:'Coconut Garden H', src:'Booking', url:bk('coconut-garden-thanh-pho-phu-quoc'), total:4131,
+   rating:8.8, show:'8,8 / 10', reviews:37, beach:2400, beachTxt:'2,4 km zum Strand', area:'An Thới, Süden',
+   type:'2 Apartments mit je 1 SZ', lat:10.0364, lng:104.0115, extra:'',
+   note:'Solide bewertet (37), aber zwei getrennte Apartments und weiter weg vom Strand.'},
+  {id:'forest', name:'Forest Home Phu Quoc', src:'Booking', url:bk('forest-home'), total:4657,
+   rating:9.5, show:'9,5 / 10', reviews:28, beach:2500, beachTxt:'ca. 2,5 km zum Strand', area:'Nördlich von Dương Đông, am Waldrand',
+   type:'2 Bungalows mit Gartenblick', lat:10.2457, lng:103.9637, extra:'',
+   note:'Sehr gut bewertet und ruhig im Grünen. Für Strandtage braucht ihr einen Roller.'},
+  {id:'cheminee', name:'La Cheminee Homes Phu Quoc', src:'Booking', url:bk('la-cheminee-homes-phu-quoc'), total:4746,
+   rating:9.7, show:'9,7 / 10', reviews:4, beach:800, beachTxt:'ca. 800 m zum Strand', area:'Dương Đông, Zentrum',
+   type:'Ganze Wohnung · 2 SZ · Balkon', lat:10.2144, lng:103.9659, extra:'',
+   note:'Beste Bewertung im Feld, echte 2-Zimmer-Wohnung, zentral und nah am Strand.'},
+  {id:'oceanglow', name:'Ocean Glow 2BR | City View | Pool & Gym', src:'Airbnb', url:ab('1670280114723214933'), total:6063, monthly:4436,
+   rating:10, show:'5,0 / 5', reviews:6, beach:3000, beachTxt:'ca. 3 km zu Bãi Khem / Bãi Sao', area:'Sunset Town, An Thới',
+   type:'Ganze Wohnung · 2 SZ · 2 Bäder', lat:10.0290, lng:104.0100, extra:'Kostenlos stornierbar bis 5.12.',
+   note:'Neue Anlage mit Pool und Gym an der Sunset Town. Schön, aber für den Strand eher zu weit.'},
+  {id:'hillside', name:'Hillside apartment sunset town city', src:'Booking', url:bk('hillside-apartment-studio-view-city'), total:6451,
+   rating:8.3, show:'8,3 / 10', reviews:322, beach:650, beachTxt:'ca. 650 m zum Strand der Sunset Town', area:'Sunset Town, An Thới',
+   type:'2-Zimmer-Wohnung mit Balkon', lat:10.0272, lng:104.0089, extra:'',
+   note:'Mit Abstand die meisten Bewertungen. Touristischer Süden mit Seilbahn und Abend-Show.'},
+  {id:'neptune', name:'Neptune Apartment in Phu Quoc', src:'Airbnb', url:ab('1528030888165610527'), total:6896, monthly:5046,
+   rating:9.5, show:'4,75 / 5', reviews:4, beach:500, beachTxt:'kurzer Fußweg zum Strand (Inserat)', area:'Long Beach Mitte',
+   type:'Ganze Wohnung · 2 SZ · 2 Bäder', lat:10.1300, lng:103.9840, extra:'',
+   note:'Strandnah am Long Beach, aber deutlich teurer.'},
+  {id:'horizons', name:'Horizons Phu Quoc A', src:'Airbnb', url:ab('21086821'), total:7101, monthly:5196,
+   rating:9.56, show:'4,78 / 5', reviews:37, beach:700, beachTxt:'700 m bergab zum Long Beach', area:'Dương Đông, Hanglage',
+   type:'Ganze Wohnung · 2 SZ · 2 Bäder', lat:10.2100, lng:103.9610, extra:'',
+   note:'Bewährte Unterkunft (37 Bewertungen) mit Meerblick-Lage, dafür dreimal so teuer wie Lantern House.'},
+];
+
+const FLIGHTS = [
+  {from:'FRA', dep:'Sa 2.1. 11:25', arr:'Mo 4.1. 01:20', air:'China Southern (über Guangzhou)', dur:'31 Std. 55 Min.', price:358, best:true,
+   q:'Flights to SGN from FRA on 2027-01-02 oneway'},
+  {from:'FRA', dep:'Sa 2.1. / So 3.1. 11:25', arr:'+1 Tag 10:40', air:'China Southern (über Guangzhou)', dur:'17 Std. 15 Min.', price:478,
+   q:'Flights to SGN from FRA on 2027-01-03 oneway'},
+  {from:'MUC', dep:'So 3.1. 20:10', arr:'Di 5.1. 19:05', air:'Oman Air, THAI (2 Stopps)', dur:'40 Std. 55 Min.', price:620,
+   q:'Flights to SGN from MUC on 2027-01-03 oneway'},
+  {from:'MUC', dep:'So 3.1. 21:25', arr:'Mo 4.1. 19:35', air:'Emirates (über Dubai)', dur:'16 Std. 10 Min.', price:643,
+   q:'Flights to SGN from MUC on 2027-01-03 oneway'},
+  {from:'DUS', dep:'So 3.1. 14:30', arr:'Mo 4.1. 13:55', air:'Emirates (über Dubai)', dur:'17 Std. 25 Min.', price:683,
+   q:'Flights to SGN from DUS on 2027-01-03 oneway'},
+  {from:'FRA', dep:'So 3.1. 21:10', arr:'Mo 4.1. 19:35', air:'Emirates (über Dubai)', dur:'16 Std. 25 Min.', price:698,
+   q:'Flights to SGN from FRA on 2027-01-03 oneway'},
+  {from:'BER', dep:'So 3.1. 08:50', arr:'Mo 4.1. 07:15', air:'Qatar Airways (über Doha)', dur:'16 Std. 25 Min.', price:712,
+   q:'Flights to SGN from BER on 2027-01-03 oneway'},
+  {from:'FRA', dep:'So 3.1. 13:05', arr:'Mo 4.1. 06:35', air:'Vietnam Airlines, nonstop', dur:'11 Std. 30 Min.', price:787,
+   q:'Flights to SGN from FRA on 2027-01-03 oneway'},
+];
+const gf = q => 'https://www.google.com/travel/flights?hl=de&curr=EUR&q=' + encodeURIComponent(q);
+const eur = n => n.toLocaleString('de-DE') + ' €';
+
+// Kurzfassung
+const by = id => STAYS.find(s => s.id === id);
+const picks = [
+  {tag:'Günstigste Top-Wahl', s:by('lantern')},
+  {tag:'Beste Bewertung', s:by('cheminee')},
+  {tag:'Günstigster Flug', f:FLIGHTS[0]},
+];
+document.getElementById('picks').innerHTML = picks.map(p => p.s ? `
+  <div class="pick"><span class="tag">${p.tag}</span><h3>${p.s.name}</h3>
+  <div class="big">${eur(p.s.total)}</div>
+  <div class="meta">${Math.round(p.s.total/41)} € pro Nacht · <span class="stars">★ ${p.s.show}</span> (${p.s.reviews}) · ${p.s.beachTxt}</div>
+  <p style="margin:10px 0 0"><a class="btn" href="${p.s.url}" target="_blank" rel="noopener">Auf ${p.s.src} ansehen</a></p></div>` : `
+  <div class="pick"><span class="tag">${p.tag}</span><h3>Frankfurt → Saigon</h3>
+  <div class="big">${eur(p.f.price)}</div>
+  <div class="meta">${p.f.dep} · ${p.f.air} · ${p.f.dur} (langer Umstieg)</div>
+  <p class="meta" style="margin:6px 0 0">Direkt-Alternative: Vietnam Airlines nonstop am 3.1. für 787 €.</p>
+  <p style="margin:10px 0 0"><a class="btn" href="${gf(p.f.q)}" target="_blank" rel="noopener">Bei Google Flüge ansehen</a></p></div>`).join('');
+
+// Liste
+function render(sort){
+  const arr = STAYS.slice().sort((a,b) =>
+    sort==='price' ? a.total-b.total :
+    sort==='rating' ? ((b.rating||0)-(a.rating||0)) || (b.reviews-a.reviews) :
+    a.beach-b.beach);
+  document.getElementById('list').innerHTML = arr.map(s => `
+    <article class="item" id="s-${s.id}">
+      <div><h3>${s.name}</h3><div class="meta">${s.area}</div></div>
+      <div class="price"><b>${eur(s.total)}</b><span class="meta">${Math.round(s.total/41)} €/Nacht${s.monthly?` · ${eur(s.monthly)}/Monat`:''}</span></div>
+      <div class="facts">
+        <span class="f ${s.reviews<5?'warn':''}"><span class="stars">★</span> ${s.show}${s.reviews?` · ${s.reviews} Bewertung${s.reviews>1?'en':''}`:''}</span>
+        <span class="f">🏖 ${s.beachTxt}</span>
+        <span class="f">${s.type}</span>
+        ${s.extra?`<span class="f">${s.extra}</span>`:''}
+        <span class="f src">${s.src}</span>
+      </div>
+      <p class="note">${s.note}</p>
+      <div class="go"><a class="btn" href="${s.url}" target="_blank" rel="noopener">Auf ${s.src} ansehen</a></div>
+    </article>`).join('');
+}
+document.querySelectorAll('.controls button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.controls button').forEach(x => x.setAttribute('aria-pressed', x===b));
+  render(b.dataset.sort);
+});
+render('price');
+
+// Flüge
+document.querySelector('#flights tbody').innerHTML = FLIGHTS.map(f => `
+  <tr class="${f.best?'best':''}"><td><b>${f.from}</b></td><td>${f.dep}</td><td>${f.arr}</td><td>${f.air}</td><td>${f.dur}</td>
+  <td class="p"><a href="${gf(f.q)}" target="_blank" rel="noopener">${eur(f.price)}</a></td></tr>`).join('');
+document.getElementById('connect').innerHTML =
+  'Saigon → Phú Quốc (PQC) dauert 1 Std. und kostet ab 36 €: Vietjet 06:50 → 07:50 (43 €), Vietnam Airlines 05:40 → 06:40 (44 €) oder Vietjet 21:00 → 22:00 (36 €). ' +
+  'Passt perfekt zum 358-€-Flug, der am 4.1. um 01:20 in Saigon landet. ' +
+  `<a href="${gf('Flights to PQC from SGN on 2027-01-04 oneway')}" target="_blank" rel="noopener">Anschlussflüge ansehen</a>`;
+
+// Karte
+try{
+  const map = L.map('map', {scrollWheelZoom:false}).setView([10.15, 103.98], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OpenStreetMap'}).addTo(map);
+  const pts = STAYS.map(s => {
+    L.marker([s.lat, s.lng]).addTo(map).bindPopup(`<b>${s.name}</b><br>${eur(s.total)} · ★ ${s.show}<br>${s.beachTxt}<br><a href="#s-${s.id}">Zum Eintrag</a>`);
+    return [s.lat, s.lng];
+  });
+  map.fitBounds(pts, {padding:[30,30]});
+}catch(e){ document.getElementById('map').style.display='none'; }
+</script>
+</body>
+</html>
